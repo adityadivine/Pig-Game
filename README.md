@@ -1,48 +1,30 @@
-# 🎲 Pig Dice Game
+# Pig Dice Game
 
-A fun and interactive two-player dice game built using **HTML**, **CSS**, and **JavaScript**. This project demonstrates core concepts of DOM manipulation, event handling, and game logic — all wrapped in a clean and responsive UI.
+A browser based dice game built with vanilla HTML, CSS and JavaScript. No dependencies or backend required.
 
----
+## Play
 
-## 🕹️ Gameplay Rules
+Open index.html in a modern browser or serve the repository with a static server.
 
-- The game is played between **two players**.
-- Players take turns to **roll a dice**.
-- If the player rolls a **2–6**, the number is added to their **current round score**.
-- If the player rolls a **1**, their **current round score is reset** and the turn passes to the other player.
-- The player can **choose to HOLD** and **add the round score to their total score**.
-- First player to reach a set winning score (e.g., **100**) wins the game!
+Choose local multiplayer or play against the computer. Set player names, difficulty and a target score, then select New game.
 
----
+Roll 2 through 6 to accumulate turn points. Rolling 1 loses your turn points and passes the turn. Hold to bank your points. The first player to reach the target wins.
 
-## ✨ Features
+Keyboard shortcuts: R rolls, H holds (when focus is outside interactive controls).
 
-- 🎮 Two-player mode
-- 🎲 Dynamic dice roll with image updates
-- 💾 Real-time score tracking
-- 🔄 New Game functionality
-- 📱 Fully responsive layout
-- 🧠 Simple, clean UI with visual feedback
+## Features
 
----
+* Local multiplayer and three computer difficulty levels
+* Custom target and player names
+* Animated dice, progress bars and winner feedback
+* Optional synthesized sound effects
+* Local match history (last 30 matches)
+* Responsive layout and reduced motion support
 
-## 🛠️ Tech Stack
+## Deployment
 
-- **HTML5** – Structure of the game
-- **CSS3** – Layout and styling using Grid and Flexbox
-- **JavaScript (ES6+)** – Game logic and interactivity
+GitHub Pages can serve the root directory directly. Select the desired branch in repository Settings > Pages. No build step is required.
 
----
+## Manual verification
 
-## 📸 Screenshots
-
-
-![Pig Dice Game Screenshot](GamePreview.png)
-
----
-
-## 🧪 How to Run
-
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/adityadivine/Pig-Game.git
+Check rolling 1, holding, reaching the target, resetting during a roll, resetting during a computer turn, keyboard shortcuts, mobile layout and persistence after reload.
