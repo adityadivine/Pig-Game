@@ -28,3 +28,21 @@ GitHub Pages can serve the root directory directly. Select the desired branch in
 ## Manual verification
 
 Check rolling 1, holding, reaching the target, resetting during a roll, resetting during a computer turn, keyboard shortcuts, mobile layout and persistence after reload.
+
+## Screenshots
+
+### Desktop gameplay
+
+![Desktop gameplay](screenshots/desktop.png)
+
+### Computer opponent
+
+![Computer opponent](screenshots/computer.png)
+
+### Winner and match history
+
+![Winner and match history](screenshots/winner.png)
+
+### Mobile layout
+
+<img src="screenshots/mobile.png" width="390" alt="Mobile gameplay">
