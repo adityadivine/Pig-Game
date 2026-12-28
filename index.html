@@ -1,65 +1,8 @@
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Pig Game</title>
-    <link href="style.css" rel="stylesheet" />
-  </head>
-  <body>
-    <div class="container">
-      <div class="player0 currPlayer">
-        <span class="playerInfo">PLAYER 1</span>
-        <p class="score">0</p>
-        <p class="currentText">CURRENT</p>
-        <p class="currentScore">0</p>
-      </div>
-      <div class="middle">
-        <span class="newGame"
-          ><svg
-            xmlns="http://www.w3.org/2000/svg"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke-width="1.5"
-            stroke="currentColor"
-            class="newGameIcon"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              d="M19.5 12c0-1.232-.046-2.453-.138-3.662a4.006 4.006 0 0 0-3.7-3.7 48.678 48.678 0 0 0-7.324 0 4.006 4.006 0 0 0-3.7 3.7c-.017.22-.032.441-.046.662M19.5 12l3-3m-3 3-3-3m-12 3c0 1.232.046 2.453.138 3.662a4.006 4.006 0 0 0 3.7 3.7 48.656 48.656 0 0 0 7.324 0 4.006 4.006 0 0 0 3.7-3.7c.017-.22.032-.441.046-.662M4.5 12l3 3m-3-3-3 3"
-            />
-          </svg>
-          NEW GAME</span
-        >
-        <img src="dice-1.png" alt="image of dice class" class="image hidden" />
-        <span class="rollDice">ROLL DICE</span>
-        <span class="hold"
-          ><svg
-            xmlns="http://www.w3.org/2000/svg"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke-width="1.5"
-            stroke="currentColor"
-            class="holdIcon"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              d="M18.364 18.364A9 9 0 0 0 5.636 5.636m12.728 12.728A9 9 0 0 1 5.636 5.636m12.728 12.728L5.636 5.636"
-            />
-          </svg>
-          HOLD</span
-        >
-      </div>
-      <div class="player1">
-        <span class="playerInfo">PLAYER 2</span>
-        <p class="score">0</p>
-        <p class="currentText">CURRENT</p>
-        <p class="currentScore">0</p>
-      </div>
-    </div>
-
-    <script src="script.js"></script>
-  </body>
-</html>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pig | Roll or hold</title><link rel="stylesheet" href="style.css"></head>
+<body><main><header><div><p class="eyebrow">THE CLASSIC DICE GAME</p><h1>Pig.</h1><p>Push your luck. Know when to stop.</p></div><button id="mute" aria-pressed="false">Sound on</button></header>
+<form id="setup"><label>Mode<select id="mode"><option value="local">Two players</option><option value="cpu">Against computer</option></select></label><label>Difficulty<select id="difficulty"><option>Easy</option><option selected>Medium</option><option>Hard</option></select></label><label>Player 1<input id="name0" maxlength="24" value="Player 1"></label><label>Player 2<input id="name1" maxlength="24" value="Player 2"></label><label>Target<input id="target" type="number" min="10" max="500" value="100" required></label><button type="submit">New game</button></form>
+<section class="board" aria-label="Game board"><article id="p0" class="player"><h2 id="n0"></h2><p class="score" id="s0">0</p><progress id="bar0" max="100" value="0"></progress><div class="round">TURN POINTS <strong id="c0">0</strong></div></article>
+<div class="controls"><p id="status" role="status" aria-live="polite"></p><img id="dice" src="dice-1.png" alt="Dice ready"><button id="roll">Roll dice <kbd>R</kbd></button><button id="hold">Hold <kbd>H</kbd></button></div>
+<article id="p1" class="player"><h2 id="n1"></h2><p class="score" id="s1">0</p><progress id="bar1" max="100" value="0"></progress><div class="round">TURN POINTS <strong id="c1">0</strong></div></article></section>
+<section class="lower"><details><summary>How to play</summary><p>Roll 2 to 6 to accumulate turn points. Roll 1 and lose those points and your turn. Hold to bank your points and pass the dice. Reach the target to win. Press R to roll or H to hold.</p></details><section><h2>Match history</h2><p id="stats"></p><ol id="history"></ol><button id="clear">Clear history</button></section></section><footer>Built with HTML, CSS and JavaScript.</footer></main><script src="script.js"></script></body></html>
