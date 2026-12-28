@@ -1,28 +1,17 @@
 "use strict";
-const hold = document.querySelector(".hold");
-const rollDice = document.querySelector(".rollDice");
-const newGame = document.querySelector(".newGame");
-const img = document.querySelector(".image");
-const score = document.querySelector(".score");
-const currentScore = document.querySelector(".currentScore");
-let currScore = 0;
-
-rollDice.addEventListener("click", function () {
-  img.classList.remove("hidden");
-  //Calculating dice value
-  const num = Number(Math.trunc(Math.random() * 6) + 1);
-  console.log(num);
-  //Changing the dice image accordingly
-  img.src = `dice-${num}.png`;
-
-  //if dice number isn't 1
-  if (num != 1) {
-    currScore = currScore + num;
-    currentScore.textContent = currScore;
-  }
-  //If number on dice is 1 then current score becomes 0 and play shifts to different player.
-  if (num === 1) {
-    currScore = 0;
-    currentScore.textContent = 0;
-  }
-});
+const $=id=>document.getElementById(id);
+let scores,turn,current,ended,busy,config,timer,version=0,muted=false,audio;
+const key="pig-history-v1";
+let history=[];
+try{const saved=JSON.parse(localStorage.getItem(key)||"[]");if(Array.isArray(saved))history=saved.filter(x=>x&&typeof x.winner==="string"&&Array.isArray(x.scores)).slice(0,30)}catch{}
+function save(){try{localStorage.setItem(key,JSON.stringify(history))}catch{}}
+function showHistory(){ $("stats").textContent=history.length+" recorded matches";$("history").replaceChildren(...history.slice(0,8).map(x=>{const li=document.createElement("li");li.textContent=x.winner+" won ("+x.scores.join(" : ")+")";return li}))}
+function sound(freq){if(muted)return;try{audio??=new (window.AudioContext||window.webkitAudioContext)();if(audio.state==="suspended")audio.resume().catch(()=>{});const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=freq;g.gain.setValueAtTime(.06,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.15);o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+.15)}catch{}}
+function cpu(){return config.mode==="cpu"&&turn===1}
+function render(message){for(let i=0;i<2;i++){ $("n"+i).textContent=config.names[i];$("s"+i).textContent=scores[i];$("c"+i).textContent=i===turn?current:0;$("bar"+i).max=config.target;$("bar"+i).value=scores[i];$("p"+i).classList.toggle("active",!ended&&i===turn);$("p"+i).classList.toggle("winner",ended&&i===turn)}$("status").textContent=message||(config.names[turn]+"'s turn");$("roll").disabled=ended||busy||cpu();$("hold").disabled=ended||busy||cpu()||current===0}
+function schedule(){clearTimeout(timer);if(!ended&&cpu()&&!busy){const v=version;timer=setTimeout(()=>{if(v!==version)return;const threshold={Easy:12,Medium:20,Hard: scores[0]>scores[1]+20?25:18}[config.difficulty];if(current>0&&(scores[1]+current>=config.target||current>=threshold))hold();else roll()},650)}}
+function next(message){current=0;turn=1-turn;render(message+" "+config.names[turn]+"'s turn.");schedule()}
+function roll(){if(ended||busy)return;busy=true;render("Rolling…");const v=version;$("dice").classList.add("rolling");timer=setTimeout(()=>{if(v!==version)return;const n=1+Math.floor(Math.random()*6);$("dice").classList.remove("rolling");$("dice").src="dice-"+n+".png";$("dice").alt="Rolled "+n;busy=false;sound(n===1?180:440+n*45);if(n===1)next("Rolled 1!");else{current+=n;render(config.names[turn]+" rolled "+n);schedule()}},350)}
+function hold(){if(ended||busy||current===0)return;scores[turn]+=current;current=0;sound(660);if(scores[turn]>=config.target){ended=true;clearTimeout(timer);history.unshift({winner:config.names[turn],scores:[...scores],mode:config.mode});history=history.slice(0,30);save();showHistory();render(config.names[turn]+" wins!");return}next("Points banked.")}
+function reset(){version++;clearTimeout(timer);$("dice").classList.remove("rolling");$("dice").src="dice-1.png";$("dice").alt="Dice ready";config={mode:$("mode").value,difficulty:$("difficulty").value,target:Math.max(10,Math.min(500,Math.trunc(Number($("target").value)||100))),names:[$("name0").value.trim()||"Player 1",$("mode").value==="cpu"?"Computer":$("name1").value.trim()||"Player 2"]};scores=[0,0];turn=0;current=0;ended=false;busy=false;render()}
+$("setup").addEventListener("submit",e=>{e.preventDefault();reset()});$("mode").addEventListener("change",()=>{$("name1").disabled=$("mode").value==="cpu";$("difficulty").disabled=$("mode").value!=="cpu"});$("roll").addEventListener("click",()=>{if(!cpu())roll()});$("hold").addEventListener("click",()=>{if(!cpu())hold()});$("mute").addEventListener("click",()=>{muted=!muted;$("mute").textContent=muted?"Sound off":"Sound on";$("mute").setAttribute("aria-pressed",String(muted))});$("clear").addEventListener("click",()=>{history=[];save();showHistory()});document.addEventListener("keydown",e=>{if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.target.closest("input,select,textarea,button,summary"))return;if(e.key.toLowerCase()==="r"&&!$("roll").disabled)roll();if(e.key.toLowerCase()==="h"&&!$("hold").disabled)hold()});$("difficulty").disabled=true;showHistory();reset();
