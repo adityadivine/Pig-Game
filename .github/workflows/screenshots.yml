@@ -1,0 +1,73 @@
+name: Capture gameplay screenshots
+on:
+  push:
+    branches: [fix/pig-game-ui]
+    paths: [index.html, style.css, script.js, .github/workflows/screenshots.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  capture:
+    if: github.ref == 'refs/heads/fix/pig-game-ui'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright
+      - run: python -m playwright install --with-deps chromium
+      - name: Capture screenshots
+        run: |
+          mkdir -p screenshots
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          from pathlib import Path
+          with sync_playwright() as p:
+              browser = p.chromium.launch()
+              page = browser.new_page(viewport={"width":1280,"height":900},device_scale_factor=1)
+              page.add_init_script("Math.random = () => 0.99")
+              page.goto(Path("index.html").resolve().as_uri())
+              page.locator("#roll").click()
+              page.wait_for_timeout(500)
+              page.screenshot(path="screenshots/desktop.png",full_page=True)
+              page.select_option("#mode","cpu")
+              page.locator("#setup button").click()
+              page.screenshot(path="screenshots/computer.png",full_page=True)
+              page.select_option("#mode","local")
+              page.fill("#target","10")
+              page.locator("#setup button").click()
+              for _ in range(2):
+                  page.locator("#roll").click()
+                  page.wait_for_timeout(500)
+              page.locator("#hold").click()
+              page.wait_for_timeout(2300)
+              assert "wins!" in page.locator("#status").inner_text()
+              page.screenshot(path="screenshots/winner.png",full_page=True)
+              for width in [320, 375, 390, 600, 768, 1280]:
+                  page.set_viewport_size({"width":width,"height":844})
+                  assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), f"Horizontal overflow at {width}"
+                  a = page.locator("#p0").bounding_box()
+                  b = page.locator("#p1").bounding_box()
+                  assert abs(a["y"]-b["y"]) < 2, f"Players misaligned at {width}"
+                  if width <= 600:
+                      c = page.locator(".controls").bounding_box()
+                      assert c["y"] >= max(a["y"]+a["height"],b["y"]+b["height"])-1
+              page.set_viewport_size({"width":390,"height":844})
+              page.locator("#setup button").click()
+              page.screenshot(path="screenshots/mobile.png",full_page=True)
+              browser.close()
+          PY
+      - name: Update README and commit screenshots
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          path = Path("README.md")
+          text = path.read_text().split("\n## Screenshots\n")[0]
+          path.write_text(text.rstrip()+"\n\n## Screenshots\n\n### Desktop gameplay\n\n![Desktop gameplay](screenshots/desktop.png)\n\n### Computer opponent\n\n![Computer opponent](screenshots/computer.png)\n\n### Winner and match history\n\n![Winner and match history](screenshots/winner.png)\n\n### Mobile layout\n\n<img src=\"screenshots/mobile.png\" width=\"390\" alt=\"Mobile gameplay\">\n")
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add screenshots README.md
+          git diff --cached --quiet || git commit -m "Add captured gameplay screenshots"
+          git push origin HEAD:refs/heads/fix/pig-game-ui
