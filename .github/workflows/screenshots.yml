@@ -1,14 +1,14 @@
 name: Capture gameplay screenshots
 on:
   push:
-    branches: [feature/complete-pig-game]
+    branches: [fix/pig-game-ui]
     paths: [index.html, style.css, script.js, .github/workflows/screenshots.yml]
   workflow_dispatch:
 permissions:
   contents: write
 jobs:
   capture:
-    if: github.ref == 'refs/heads/feature/complete-pig-game'
+    if: github.ref == 'refs/heads/fix/pig-game-ui'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -44,6 +44,15 @@ jobs:
               page.wait_for_timeout(2300)
               assert "wins!" in page.locator("#status").inner_text()
               page.screenshot(path="screenshots/winner.png",full_page=True)
+              for width in [320, 375, 390, 600, 768, 1280]:
+                  page.set_viewport_size({"width":width,"height":844})
+                  assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), f"Horizontal overflow at {width}"
+                  a = page.locator("#p0").bounding_box()
+                  b = page.locator("#p1").bounding_box()
+                  assert abs(a["y"]-b["y"]) < 2, f"Players misaligned at {width}"
+                  if width <= 600:
+                      c = page.locator(".controls").bounding_box()
+                      assert c["y"] >= max(a["y"]+a["height"],b["y"]+b["height"])-1
               page.set_viewport_size({"width":390,"height":844})
               page.locator("#setup button").click()
               page.screenshot(path="screenshots/mobile.png",full_page=True)
@@ -61,4 +70,4 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add screenshots README.md
           git diff --cached --quiet || git commit -m "Add captured gameplay screenshots"
-          git push origin HEAD:refs/heads/feature/complete-pig-game
+          git push origin HEAD:refs/heads/fix/pig-game-ui
